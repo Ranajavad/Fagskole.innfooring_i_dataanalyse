@@ -1,127 +1,122 @@
-# Fagskole.data-analyse.
-My projects from data analysis 2-year education.
+# Fagskole – Dataanalyse
 
-# Arbeidskrav 1 – Dataanalyse
+## Arbeidskrav 1 – Dataanalyse
 
-## Om oppgaven
+### Om prosjektet
 
-Dette prosjektet er en del av arbeidskrav 1 i dataanalyse. Formålet er å vise hvordan data kan struktureres i en relasjonsdatabase, og hvordan SQL kan brukes til å hente og koble sammen data fra flere tabeller.
+Dette prosjektet er en del av arbeidskrav 1 i dataanalyse. Formålet er å vise hvordan data kan hentes fra en ekstern datakilde, lagres i en relasjonsdatabase og analyseres ved hjelp av Python, SQL og Pandas.
 
 Datasettet er hentet fra Statistisk sentralbyrå (SSB) og inneholder statistikk om alkohol, cannabis, røyking og snus i Norge.
 
-## Datakilde
+### Datakilde
 
-Dataene er hentet fra SSB sin statistikk om:
+Dataene er hentet fra SSB sin statistikk om **Røyk, alkohol og andre rusmidler**.
 
-**Røyk, alkohol og andre rusmidler**
+Prosjektet bruker data for 2024 og 2025, fordelt på kjønn, og inneholder følgende indikatorer:
 
-Datasettet inneholder prosentandeler for ulike indikatorer fordelt på kjønn og år.
+- Drikker alkohol ukentlig
+- Drikker seks eller flere alkoholenheter ved én anledning
+- Brukt cannabis de siste 12 månedene
+- Dagligrøykere
+- Daglige brukere av snus
 
-Dataene som brukes i prosjektet gjelder 2024 og 2025 og inneholder følgende indikatorer:
+De opprinnelige CSV-filene fra SSB ligger i mappen `data`.
 
-* Drikker alkohol ukentlig
-* Drikker seks eller flere alkoholenheter ved én anledning
-* Brukt cannabis de siste 12 månedene
-* Dagligrøykere
-* Daglige brukere av snus
+### Databasestruktur
 
-CSV-filen med de opprinnelige dataene ligger i mappen `data`.
+Databasen er lagret i SQLite og består av to tabeller.
 
-## Databasestruktur
+**demographics**
 
-Databasen består av to tabeller:
+| Kolonne | Datatype | Beskrivelse |
+|---|---|---|
+| `demographic_id` | INTEGER | Primærnøkkel |
+| `year` | INTEGER | År |
+| `gender` | VARCHAR(50) | Kjønn |
 
-### demographics
+**survey_results**
 
-Tabellen inneholder informasjon om år og kjønn.
+| Kolonne | Datatype | Beskrivelse |
+|---|---|---|
+| `result_id` | INTEGER | Primærnøkkel |
+| `demographic_id` | INTEGER | Fremmednøkkel |
+| `indicator` | VARCHAR(150) | Statistisk indikator |
+| `category` | VARCHAR(100) | Kategori |
+| `percentage` | DECIMAL(5,2) | Prosentandel |
 
-| Kolonne          | Datatype       | Beskrivelse  |
-| ---------------- | -------------- | ------------ |
-| `demographic_id` | INTEGER        | Primærnøkkel |
-| `year`           | INTEGER        | År           |
-| `gender`         | VARCHAR / TEXT | Kjønn        |
+Tabellene er koblet sammen gjennom `demographic_id`. Denne kolonnen er primærnøkkel i `demographics` og fremmednøkkel i `survey_results`.
 
-`demographic_id` er en unik ID for hver kombinasjon av år og kjønn.
+### Python og dataimport
 
-### survey_results
+Python brukes til å hente, behandle og importere dataene til databasen.
 
-Tabellen inneholder resultatene fra undersøkelsen.
+Prosjektet har blant annet disse filene:
 
-| Kolonne          | Datatype       | Beskrivelse          |
-| ---------------- | -------------- | -------------------- |
-| `result_id`      | INTEGER        | Primærnøkkel         |
-| `demographic_id` | INTEGER        | Fremmednøkkel        |
-| `indicator`      | VARCHAR / TEXT | Statistisk indikator |
-| `category`       | VARCHAR / TEXT | Kategori             |
-| `percentage`     | DECIMAL / REAL | Prosentandel         |
+- `check_ssb_api.py` – kontrollerer og henter data fra SSB.
+- `import_data.py` – leser CSV-filene og importerer data til SQLite-databasen.
+- `check_database.py` – kontrollerer at databasen og tabellene inneholder data.
+- `analyze_data.py` – henter data fra databasen og gjennomfører analyser med Pandas.
 
-## Relasjon mellom tabellene
+### SQL
 
-Tabellene er koblet sammen gjennom `demographic_id`.
+SQL brukes til å opprette tabeller, organisere data og hente informasjon fra databasen.
 
-`demographics.demographic_id` er primærnøkkelen, mens `survey_results.demographic_id` er en fremmednøkkel som refererer til denne.
-
-```text
-demographics
--------------------------
-PK  demographic_id
-    year
-    gender
-          │
-          │ FK demographic_id
-          ▼
-survey_results
--------------------------
-PK  result_id
-FK  demographic_id
-    indicator
-    category
-    percentage
-```
-
-Diagrammet som viser relasjonen mellom tabellene ligger i mappen `diagram`.
-
-## SQL
-
-SQL-koden for opprettelse av tabellene, innlegging av data og JOIN-spørringene ligger i:
-
-`sql/arbeidskrav1.sql`
+SQL-koden ligger i mappen `sql`, i filen `arbeidskrav1.sql`.
 
 Prosjektet inneholder blant annet:
 
-* Opprettelse av tabeller
-* Primærnøkler
-* Fremmednøkkel
-* Innlegging av data
-* INNER JOIN
-* LEFT OUTER JOIN
+- Opprettelse av tabeller
+- Primærnøkler og fremmednøkler
+- Innlegging av data
+- INNER JOIN
+- LEFT OUTER JOIN
 
-### INNER JOIN
+INNER JOIN brukes til å hente rader som har en kobling mellom tabellene. LEFT OUTER JOIN brukes til å beholde alle radene fra den venstre tabellen, også når det ikke finnes en tilsvarende rad i den høyre tabellen.
 
-INNER JOIN brukes for å hente data der det finnes en kobling mellom `demographics` og `survey_results`.
+### Analyse og visualisering
 
-### LEFT OUTER JOIN
+Pandas brukes til å behandle og analysere dataene som hentes fra databasen.
 
-LEFT OUTER JOIN brukes for å beholde alle radene fra `demographics`, også dersom det ikke finnes et tilsvarende resultat i `survey_results`.
+Analysen omfatter blant annet:
 
-## Databaseverktøy
+- Gjennomsnitt per indikator og år
+- Sammenligning mellom kjønn
+- Beskrivende statistikk
+- Visualisering av resultatene med Matplotlib
 
-Prosjektet er laget og testet med:
+Grafene lagres i mappen `analysis/visualisations`.
 
-* PostgreSQL
-* pgAdmin 4
-* SQLite
-* DB Browser for SQLite
+### Databaseverktøy
 
-Både PostgreSQL og SQLite er brukt for å opprette tabellene, legge inn data og teste SQL-spørringene.
+Prosjektet bruker SQLite som database for Python-importen og analysen. DB Browser for SQLite kan brukes til å undersøke databasen og tabellene.
 
-## Mappestruktur
+PostgreSQL og pgAdmin 4 er også relevante verktøy som er brukt i arbeidet med SQL og relasjonsdatabaser.
+
+### Slik kjøres prosjektet
+
+Kommandoene kjøres fra prosjektets hovedmappe:
+
+```bash
+py Arbeidskrav_1/analysis/check_ssb_api.py
+py Arbeidskrav_1/analysis/import_data.py
+py Arbeidskrav_1/analysis/check_database.py
+py Arbeidskrav_1/analysis/analyze_data.py
+```
+
+### Mappestruktur
 
 ```text
 Fagskole.data-analysis
 └── Arbeidskrav_1
     ├── data
-    │   └── ssb_substance_use.csv
+    │   ├── ssb_substance_use.csv.csv
+    │   └── ssb_api_raw
+    │       ├── ssb_14448.csv
+    │       ├── ssb_05307.csv
+    │       └── ssb_07692.csv
+    │
+    ├── database
+    │   └── fagskole_dataanalyse.db
     │
     ├── sql
     │   └── arbeidskrav1.sql
@@ -130,8 +125,13 @@ Fagskole.data-analysis
     │   ├── database_relationship.py
     │   └── database_relationship.png
     │
-    ├── database
-    │   └── fagskole_dataanalyse.db
+    ├── analysis
+    │   ├── check_ssb_api.py
+    │   ├── import_data.py
+    │   ├── check_database.py
+    │   ├── analyze_data.py
+    │   └── visualisations
     │
+    ├── dokumentasjon_screenshots.docx
     └── README.md
 ```
